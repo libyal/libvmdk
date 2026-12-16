@@ -37,6 +37,7 @@
 #include "vmdk_test_memory.h"
 #include "vmdk_test_unused.h"
 
+#include "../libvmdk/libvmdk_definitions.h"
 #include "../libvmdk/libvmdk_extent_table.h"
 #include "../libvmdk/libvmdk_extent_values.h"
 #include "../libvmdk/libvmdk_io_handle.h"
@@ -1311,10 +1312,54 @@ int vmdk_test_extent_table_get_extent_data_file_path(
 	libvmdk_extent_table_t *extent_table   = NULL;
 	libvmdk_extent_values_t *extent_values = NULL;
 	libvmdk_io_handle_t *io_handle         = NULL;
-	const char *expected_path              = NULL;
 	char *path                             = NULL;
+	size_t filename_length                 = 0;
 	size_t path_size                       = 0;
 	int result                             = 0;
+	int test_index                         = 0;
+
+	static const char *test_filenames[ 5 ] = {
+		"filename.vmdk",
+#if defined( WINAPI ) || defined( __MINGW32__ )
+		"a\\filename.vmdk",
+		"\\very\\long\\directory\\path\\a.vmdk",
+		"\\filename.vmdk",
+		"dir\\"
+#else
+		"a/filename.vmdk",
+		"/very/long/directory/path/a.vmdk",
+		"/filename.vmdk",
+		"dir/"
+#endif
+	};
+	static const char *expected_paths[ 5 ] = {
+		"filename.vmdk",
+		"filename.vmdk",
+		"a.vmdk",
+		"filename.vmdk",
+		""
+	};
+	static const char *expected_joined_paths[ 5 ] = {
+#if defined( WINAPI ) || defined( __MINGW32__ )
+		"test\\filename.vmdk",
+		"test\\filename.vmdk",
+		"test\\a.vmdk",
+		"test\\filename.vmdk",
+		"test\\"
+#else
+		"test/filename.vmdk",
+		"test/filename.vmdk",
+		"test/a.vmdk",
+		"test/filename.vmdk",
+		"test/"
+#endif
+	};
+	static const size_t expected_path_sizes[ 5 ] = {
+		14, 14, 7, 14, 1
+	};
+	static const size_t expected_joined_path_sizes[ 5 ] = {
+		19, 19, 12, 19, 6
+	};
 
 	/* Initialize test
 	 */
@@ -1353,6 +1398,223 @@ int vmdk_test_extent_table_get_extent_data_file_path(
 	 "error",
 	 error );
 
+	/* Test regular cases - extent values name without extent table data files path
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		filename_length = narrow_string_length(
+		                   test_filenames[ test_index ] );
+
+		result = libvmdk_extent_values_set_filename(
+		          extent_values,
+		          test_filenames[ test_index ],
+		          filename_length,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		path_size = 0;
+
+		result = libvmdk_extent_table_get_extent_data_file_path(
+		          extent_table,
+		          extent_values,
+		          &path,
+		          &path_size,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "path",
+		 path );
+
+		VMDK_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 expected_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = narrow_string_compare(
+		          path,
+		          expected_paths[ test_index ],
+		          expected_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 path );
+
+		path = NULL;
+
+		result = libvmdk_extent_values_free(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	result = libvmdk_extent_table_set_data_files_path(
+	          extent_table,
+	          "test",
+	          4,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases - extent values name with extent table data files path
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		filename_length = narrow_string_length(
+		                   test_filenames[ test_index ] );
+
+		result = libvmdk_extent_values_set_filename(
+		          extent_values,
+		          test_filenames[ test_index ],
+		          filename_length,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		path_size = 0;
+
+		result = libvmdk_extent_table_get_extent_data_file_path(
+		          extent_table,
+		          extent_values,
+		          &path,
+		          &path_size,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "path",
+		 path );
+
+		VMDK_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 expected_joined_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = narrow_string_compare(
+		          path,
+		          expected_joined_paths[ test_index ],
+		          expected_joined_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 path );
+
+		path = NULL;
+
+		result = libvmdk_extent_values_free(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 	result = libvmdk_extent_values_initialize(
 	          &extent_values,
 	          &error );
@@ -1385,112 +1647,6 @@ int vmdk_test_extent_table_get_extent_data_file_path(
 	VMDK_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	/* Test regular cases - extent values name without extent table data files path
-	 */
-	result = libvmdk_extent_table_get_extent_data_file_path(
-	          extent_table,
-	          extent_values,
-	          &path,
-	          &path_size,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NOT_NULL(
-	 "path",
-	 path );
-
-	VMDK_TEST_ASSERT_EQUAL_SIZE(
-	 "path_size",
-	 path_size,
-	 (size_t) 14 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = narrow_string_compare(
-	          path,
-	          "filename.vmdk",
-	          13 );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 0 );
-
-	memory_free(
-	 path );
-
-	path = NULL;
-
-	result = libvmdk_extent_table_set_data_files_path(
-	          extent_table,
-	          "test",
-	          4,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test regular cases - extent values name with extent table data files path
-	 */
-	path_size = 0;
-
-	result = libvmdk_extent_table_get_extent_data_file_path(
-	          extent_table,
-	          extent_values,
-	          &path,
-	          &path_size,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NOT_NULL(
-	 "path",
-	 path );
-
-	VMDK_TEST_ASSERT_EQUAL_SIZE(
-	 "path_size",
-	 path_size,
-	 (size_t) 19 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-#if defined( WINAPI )
-	expected_path = "test\\filename.vmdk";
-#else
-	expected_path = "test/filename.vmdk";
-#endif
-	result = narrow_string_compare(
-	          path,
-	          expected_path,
-	          18 );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 0 );
-
-	memory_free(
-	 path );
-
-	path = NULL;
 
 	/* Test error cases
 	 */
@@ -1668,6 +1824,11 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( path != NULL )
+	{
+		memory_free(
+		 path );
 	}
 	if( extent_values != NULL )
 	{
@@ -1702,10 +1863,54 @@ int vmdk_test_extent_table_get_extent_data_file_path_wide(
 	libvmdk_extent_table_t *extent_table   = NULL;
 	libvmdk_extent_values_t *extent_values = NULL;
 	libvmdk_io_handle_t *io_handle         = NULL;
-	const wchar_t *expected_path           = NULL;
 	wchar_t *path                          = NULL;
+	size_t filename_length                 = 0;
 	size_t path_size                       = 0;
 	int result                             = 0;
+	int test_index                         = 0;
+
+	static const char *test_filenames[ 5 ] = {
+		"filename.vmdk",
+#if defined( WINAPI ) || defined( __MINGW32__ )
+		"a\\filename.vmdk",
+		"\\very\\long\\directory\\path\\a.vmdk",
+		"\\filename.vmdk",
+		"dir\\"
+#else
+		"a/filename.vmdk",
+		"/very/long/directory/path/a.vmdk",
+		"/filename.vmdk",
+		"dir/"
+#endif
+	};
+	static const wchar_t *expected_paths[ 5 ] = {
+		L"filename.vmdk",
+		L"filename.vmdk",
+		L"a.vmdk",
+		L"filename.vmdk",
+		L""
+	};
+	static const wchar_t *expected_joined_paths[ 5 ] = {
+#if defined( WINAPI ) || defined( __MINGW32__ )
+		L"test\\filename.vmdk",
+		L"test\\filename.vmdk",
+		L"test\\a.vmdk",
+		L"test\\filename.vmdk",
+		L"test\\"
+#else
+		L"test/filename.vmdk",
+		L"test/filename.vmdk",
+		L"test/a.vmdk",
+		L"test/filename.vmdk",
+		L"test/"
+#endif
+	};
+	static const size_t expected_path_sizes[ 5 ] = {
+		14, 14, 7, 14, 1
+	};
+	static const size_t expected_joined_path_sizes[ 5 ] = {
+		19, 19, 12, 19, 6
+	};
 
 	/* Initialize test
 	 */
@@ -1744,6 +1949,223 @@ int vmdk_test_extent_table_get_extent_data_file_path_wide(
 	 "error",
 	 error );
 
+	/* Test regular cases - extent values name without extent table data files path
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		filename_length = narrow_string_length(
+		                   test_filenames[ test_index ] );
+
+		result = libvmdk_extent_values_set_filename(
+		          extent_values,
+		          test_filenames[ test_index ],
+		          filename_length,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		path_size = 0;
+
+		result = libvmdk_extent_table_get_extent_data_file_path_wide(
+		          extent_table,
+		          extent_values,
+		          &path,
+		          &path_size,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "path",
+		 path );
+
+		VMDK_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 expected_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = wide_string_compare(
+		          path,
+		          expected_paths[ test_index ],
+		          expected_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 path );
+
+		path = NULL;
+
+		result = libvmdk_extent_values_free(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          extent_table,
+	          L"test",
+	          4,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases - extent values name with extent table data files path
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		filename_length = narrow_string_length(
+		                   test_filenames[ test_index ] );
+
+		result = libvmdk_extent_values_set_filename(
+		          extent_values,
+		          test_filenames[ test_index ],
+		          filename_length,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		path_size = 0;
+
+		result = libvmdk_extent_table_get_extent_data_file_path_wide(
+		          extent_table,
+		          extent_values,
+		          &path,
+		          &path_size,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "path",
+		 path );
+
+		VMDK_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 expected_joined_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = wide_string_compare(
+		          path,
+		          expected_joined_paths[ test_index ],
+		          expected_joined_path_sizes[ test_index ] );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 path );
+
+		path = NULL;
+
+		result = libvmdk_extent_values_free(
+		          &extent_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "extent_values",
+		 extent_values );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 	result = libvmdk_extent_values_initialize(
 	          &extent_values,
 	          &error );
@@ -1776,113 +2198,6 @@ int vmdk_test_extent_table_get_extent_data_file_path_wide(
 	VMDK_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	/* Test regular cases - extent values name without extent table data files path
-	 */
-	result = libvmdk_extent_table_get_extent_data_file_path_wide(
-	          extent_table,
-	          extent_values,
-	          &path,
-	          &path_size,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NOT_NULL(
-	 "path",
-	 path );
-
-	VMDK_TEST_ASSERT_EQUAL_SIZE(
-	 "path_size",
-	 path_size,
-	 (size_t) 14 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = wide_string_compare(
-	          path,
-	          L"filename.vmdk",
-	          13 );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 0 );
-
-	memory_free(
-	 path );
-
-	path = NULL;
-
-	result = libvmdk_extent_table_set_data_files_path_wide(
-	          extent_table,
-	          L"test",
-	          4,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	path_size = 0;
-
-	/* Test regular cases - extent values name with extent table data files path
-	 */
-	result = libvmdk_extent_table_get_extent_data_file_path_wide(
-	          extent_table,
-	          extent_values,
-	          &path,
-	          &path_size,
-	          &error );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	VMDK_TEST_ASSERT_IS_NOT_NULL(
-	 "path",
-	 path );
-
-	VMDK_TEST_ASSERT_EQUAL_SIZE(
-	 "path_size",
-	 path_size,
-	 (size_t) 19 );
-
-	VMDK_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-#if defined( WINAPI )
-	expected_path = L"test\\filename.vmdk";
-#else
-	expected_path = L"test/filename.vmdk";
-#endif
-
-	result = wide_string_compare(
-	          path,
-	          expected_path,
-	          18 );
-
-	VMDK_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 0 );
-
-	memory_free(
-	 path );
-
-	path = NULL;
 
 	/* Test error cases
 	 */
@@ -2061,6 +2376,11 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	if( path != NULL )
+	{
+		memory_free(
+		 path );
+	}
 	if( extent_values != NULL )
 	{
 		libvmdk_extent_values_free(
@@ -2083,6 +2403,860 @@ on_error:
 }
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+/* Tests the libvmdk_extent_table_set_data_files_path function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_table_set_data_files_path(
+     void )
+{
+	libcerror_error_t *error             = NULL;
+	libvmdk_extent_table_t *extent_table = NULL;
+	libvmdk_io_handle_t *io_handle       = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_initialize(
+	          &extent_table,
+	          io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases (initial set and overwrite)
+	 */
+	result = libvmdk_extent_table_set_data_files_path(
+	          extent_table,
+	          "/path/one",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvmdk_extent_table_set_data_files_path(
+	          extent_table,
+	          "/path/two",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_extent_table_set_data_files_path(
+	          NULL,
+	          "/path/one",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_data_files_path(
+	          extent_table,
+	          NULL,
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_data_files_path(
+	          extent_table,
+	          "/path/one",
+	          (size_t) SSIZE_MAX,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_table_free(
+	 &extent_table,
+	 NULL );
+
+	libvmdk_io_handle_free(
+	 &io_handle,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_table != NULL )
+	{
+		libvmdk_extent_table_free(
+		 &extent_table,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libvmdk_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libvmdk_extent_table_set_data_files_path_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_table_set_data_files_path_wide(
+     void )
+{
+	libcerror_error_t *error             = NULL;
+	libvmdk_extent_table_t *extent_table = NULL;
+	libvmdk_io_handle_t *io_handle       = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_initialize(
+	          &extent_table,
+	          io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases (initial set and overwrite)
+	 */
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          extent_table,
+	          L"/path/one",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          extent_table,
+	          L"/path/two",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          NULL,
+	          L"/path/one",
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          extent_table,
+	          NULL,
+	          9,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_data_files_path_wide(
+	          extent_table,
+	          L"/path/one",
+	          (size_t) SSIZE_MAX,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_table_free(
+	 &extent_table,
+	 NULL );
+
+	libvmdk_io_handle_free(
+	 &io_handle,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_table != NULL )
+	{
+		libvmdk_extent_table_free(
+		 &extent_table,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libvmdk_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+/* Tests initialize_extents, set_extent_storage_media_size_by_index,
+ * get_extent_file_at_offset, and set_extent_by_extent_values
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_table_extents(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	libvmdk_extent_file_t *extent_file     = NULL;
+	libvmdk_extent_table_t *extent_table   = NULL;
+	libvmdk_extent_values_t *extent_values = NULL;
+	libvmdk_io_handle_t *io_handle         = NULL;
+	off64_t extent_file_data_offset        = 0;
+	int extent_index                       = 0;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test initialize_extents error cases
+	 */
+	result = libvmdk_extent_table_initialize_extents(
+	          NULL,
+	          1,
+	          LIBVMDK_DISK_TYPE_MONOLITHIC_FLAT,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_initialize(
+	          &extent_table,
+	          io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          1,
+	          LIBVMDK_DISK_TYPE_UNDEFINED,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          -1,
+	          LIBVMDK_DISK_TYPE_MONOLITHIC_FLAT,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          -1,
+	          LIBVMDK_DISK_TYPE_MONOLITHIC_SPARSE,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test flat disk type + set_extent_by_extent_values
+	 */
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          2,
+	          LIBVMDK_DISK_TYPE_MONOLITHIC_FLAT,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_FLAT;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test flat error cases: mixed extent type, out-of-bounds offset/size, bad args
+	 */
+	extent_values->type = LIBVMDK_EXTENT_TYPE_SPARSE;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          1,
+	          1,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_FLAT;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_SPARSE;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_ZERO;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_FLAT;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          -1,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          8192,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          NULL,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          NULL,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          -1,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	libvmdk_extent_table_free(
+	 &extent_table,
+	 NULL );
+
+	/* Test VMFS flat & VMFS sparse & sparse extent table operations
+	 */
+	result = libvmdk_extent_table_initialize(
+	          &extent_table,
+	          io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          1,
+	          LIBVMDK_DISK_TYPE_VMFS_FLAT,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_FLAT;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libvmdk_extent_table_free(
+	 &extent_table,
+	 NULL );
+
+	result = libvmdk_extent_table_initialize(
+	          &extent_table,
+	          io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_initialize_extents(
+	          extent_table,
+	          1,
+	          LIBVMDK_DISK_TYPE_VMFS_SPARSE,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_FLAT;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_SPARSE;
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          512,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_by_extent_values(
+	          extent_table,
+	          extent_values,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          4096,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test set_extent_storage_media_size_by_index and get_extent_file_at_offset
+	 */
+	result = libvmdk_extent_table_set_extent_storage_media_size_by_index(
+	          extent_table,
+	          0,
+	          8192,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_table_set_extent_storage_media_size_by_index(
+	          NULL,
+	          0,
+	          8192,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_set_extent_storage_media_size_by_index(
+	          extent_table,
+	          5,
+	          8192,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_get_extent_file_at_offset(
+	          NULL,
+	          0,
+	          NULL,
+	          &extent_index,
+	          &extent_file_data_offset,
+	          &extent_file,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_table_get_extent_file_at_offset(
+	          extent_table,
+	          999999,
+	          NULL,
+	          &extent_index,
+	          &extent_file_data_offset,
+	          &extent_file,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	libvmdk_extent_table_free(
+	 &extent_table,
+	 NULL );
+
+	libvmdk_io_handle_free(
+	 &io_handle,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_values != NULL )
+	{
+		libvmdk_extent_values_free(
+		 &extent_values,
+		 NULL );
+	}
+	if( extent_table != NULL )
+	{
+		libvmdk_extent_table_free(
+		 &extent_table,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libvmdk_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
 
 #endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
 
@@ -2123,7 +3297,9 @@ int main(
 	 "libvmdk_extent_table_get_data_files_path",
 	 vmdk_test_extent_table_get_data_files_path );
 
-	/* TODO: add tests for libvmdk_extent_table_set_data_files_path */
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_table_set_data_files_path",
+	 vmdk_test_extent_table_set_data_files_path );
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
@@ -2135,7 +3311,9 @@ int main(
 	 "libvmdk_extent_table_get_data_files_path_wide",
 	 vmdk_test_extent_table_get_data_files_path_wide );
 
-	/* TODO: add tests for libvmdk_extent_table_set_data_files_path_wide */
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_table_set_data_files_path_wide",
+	 vmdk_test_extent_table_set_data_files_path_wide );
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
@@ -2151,13 +3329,9 @@ int main(
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
-	/* TODO: add tests for libvmdk_extent_table_initialize_extents */
-
-	/* TODO: add tests for libvmdk_extent_table_set_extent_storage_media_size_by_index */
-
-	/* TODO: add tests for libvmdk_extent_table_get_extent_file_at_offset */
-
-	/* TODO: add tests for libvmdk_extent_table_set_extent_by_extent_values */
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_table_extents",
+	 vmdk_test_extent_table_extents );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
 
@@ -2168,6 +3342,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
+#endif
 }
 

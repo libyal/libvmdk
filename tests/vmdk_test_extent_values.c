@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -282,7 +283,31 @@ int vmdk_test_extent_values_read(
 {
 	libcerror_error_t *error               = NULL;
 	libvmdk_extent_values_t *extent_values = NULL;
+	libvmdk_extent_values_t *test_values   = NULL;
 	int result                             = 0;
+	int test_index                         = 0;
+
+	static const char *valid_extents[ 8 ] = {
+		"RDONLY 1024 FLAT \"flat.vmdk\" 512",
+		"NOACCESS 2048 ZERO",
+		"RW 4096 VMFS \"vmfs.vmdk\" 0",
+		"RW 4096 VMFSRAW \"vmfsraw.vmdk\"",
+		"RW 4096 VMFSRDM \"vmfsrdm.vmdk\"",
+		"RW 4096 VMFSSPARSE \"vmfssparse.vmdk\"",
+		"RW 1024 SPARSE 'single quoted.vmdk'",
+		"RW 1024 FLAT \"flat_extra.vmdk\" 16 extra1 extra2"
+	};
+	static const char *invalid_extents[ 9 ] = {
+		"RW 1024 SPARSE \"unterminated.vmdk",
+		"RW 1024 \"missing_type.vmdk\"",
+		"INVALID 1024 SPARSE \"bad_access.vmdk\"",
+		"RW abc SPARSE \"bad_sectors.vmdk\"",
+		"RW 999999999999999999 SPARSE \"overflow.vmdk\"",
+		"RW 1024 UNKNOWN \"bad_type.vmdk\"",
+		"RW 1024 SPARSE",
+		"RW 1024 FLAT \"bad_offset.vmdk\" abc",
+		"RW 1024 FLAT \"huge_offset.vmdk\" 9223372036854775808"
+	};
 
 	/* Initialize test
 	 */
@@ -320,6 +345,101 @@ int vmdk_test_extent_values_read(
 	VMDK_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test error case when filename is already set
+	 */
+	result = libvmdk_extent_values_read(
+	          extent_values,
+	          (const char *) vmdk_test_extent_values_data1,
+	          32,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test additional valid extent types, access modes, and offsets
+	 */
+	for( test_index = 0;
+	     test_index < 8;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &test_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libvmdk_extent_values_read(
+		          test_values,
+		          valid_extents[ test_index ],
+		          narrow_string_length(
+		           valid_extents[ test_index ] ) + 1,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		VMDK_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		libvmdk_extent_values_free(
+		 &test_values,
+		 NULL );
+	}
+	for( test_index = 0;
+	     test_index < 9;
+	     test_index++ )
+	{
+		result = libvmdk_extent_values_initialize(
+		          &test_values,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libvmdk_extent_values_read(
+		          test_values,
+		          invalid_extents[ test_index ],
+		          narrow_string_length(
+		           invalid_extents[ test_index ] ) + 1,
+		          0,
+		          &error );
+
+		VMDK_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VMDK_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		libvmdk_extent_values_free(
+		 &test_values,
+		 NULL );
+	}
 
 	/* Test error cases
 	 */
@@ -425,6 +545,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( test_values != NULL )
+	{
+		libvmdk_extent_values_free(
+		 &test_values,
+		 NULL );
 	}
 	if( extent_values != NULL )
 	{
@@ -975,6 +1101,526 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libvmdk_extent_values_set_filename function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_values_set_filename(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	libvmdk_extent_values_t *extent_values = NULL;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libvmdk_extent_values_set_filename(
+	          extent_values,
+	          "test.vmdk",
+	          9,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_extent_values_set_filename(
+	          NULL,
+	          "test.vmdk",
+	          9,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_filename(
+	          extent_values,
+	          "test.vmdk",
+	          9,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_values_set_filename(
+	          extent_values,
+	          NULL,
+	          9,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_filename(
+	          extent_values,
+	          "test.vmdk",
+	          0,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_filename(
+	          extent_values,
+	          "test.vmdk",
+	          (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_values != NULL )
+	{
+		libvmdk_extent_values_free(
+		 &extent_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libvmdk_extent_values_set_alternate_filename function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_values_set_alternate_filename(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	libvmdk_extent_values_t *extent_values = NULL;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libvmdk_extent_values_set_alternate_filename(
+	          extent_values,
+	          "alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_extent_values_set_alternate_filename(
+	          NULL,
+	          "alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename(
+	          extent_values,
+	          "alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_values_set_alternate_filename(
+	          extent_values,
+	          NULL,
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename(
+	          extent_values,
+	          "alt.vmdk",
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename(
+	          extent_values,
+	          "alt.vmdk",
+	          (size_t) SSIZE_MAX,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_values != NULL )
+	{
+		libvmdk_extent_values_free(
+		 &extent_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libvmdk_extent_values_set_alternate_filename_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_extent_values_set_alternate_filename_wide(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	libvmdk_extent_values_t *extent_values = NULL;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          extent_values,
+	          L"alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          NULL,
+	          L"alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          extent_values,
+	          L"alt.vmdk",
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	result = libvmdk_extent_values_initialize(
+	          &extent_values,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          extent_values,
+	          NULL,
+	          8,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          extent_values,
+	          L"alt.vmdk",
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_extent_values_set_alternate_filename_wide(
+	          extent_values,
+	          L"alt.vmdk",
+	          (size_t) SSIZE_MAX,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VMDK_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libvmdk_extent_values_free(
+	 &extent_values,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_values != NULL )
+	{
+		libvmdk_extent_values_free(
+		 &extent_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
 #endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
 
 /* The main program
@@ -1013,6 +1659,22 @@ int main(
 	VMDK_TEST_RUN(
 	 "libvmdk_extent_values_read",
 	 vmdk_test_extent_values_read );
+
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_values_set_filename",
+	 vmdk_test_extent_values_set_filename );
+
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_values_set_alternate_filename",
+	 vmdk_test_extent_values_set_alternate_filename );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	VMDK_TEST_RUN(
+	 "libvmdk_extent_values_set_alternate_filename_wide",
+	 vmdk_test_extent_values_set_alternate_filename_wide );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

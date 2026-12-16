@@ -37,7 +37,8 @@
 
 PyMethodDef pyvmdk_extent_descriptor_object_methods[] = {
 
-	/* Functions to access the extent descriptor values */
+	/* Functions to access the extent descriptor values
+	 */
 
 	{ "get_type",
 	  (PyCFunction) pyvmdk_extent_descriptor_get_type,
@@ -583,10 +584,10 @@ PyObject *pyvmdk_extent_descriptor_get_filename(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libvmdk_extent_descriptor_get_utf8_filename(
-		  pyvmdk_extent_descriptor->extent_descriptor,
-		  filename,
-		  filename_size,
-		  &error );
+	          pyvmdk_extent_descriptor->extent_descriptor,
+	          filename,
+	          filename_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -608,9 +609,9 @@ PyObject *pyvmdk_extent_descriptor_get_filename(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) filename,
-			 (Py_ssize_t) filename_size - 1,
-			 NULL );
+	                 (char *) filename,
+	                 (Py_ssize_t) filename_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 filename );

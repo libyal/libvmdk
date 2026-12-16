@@ -88,7 +88,12 @@ int libvmdk_grain_group_initialize(
 		 "%s: unable to clear grain group.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *grain_group );
+
+		*grain_group = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -271,11 +276,11 @@ int libvmdk_grain_group_fill(
 				return( -1 );
 			}
 			read_count = libbfio_pool_read_buffer(
-				      file_io_pool,
-				      file_io_pool_entry,
-				      compressed_data_header,
-				      12,
-				      error );
+			              file_io_pool,
+			              file_io_pool_entry,
+			              compressed_data_header,
+			              12,
+			              error );
 
 			if( read_count != (ssize_t) 12 )
 			{
@@ -337,7 +342,8 @@ int libvmdk_grain_group_fill(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libfdata_list_append_element_with_mapped_size(
 		     grains_list,
 		     &element_index,

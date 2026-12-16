@@ -33,9 +33,9 @@
 #include "libvmdk_extent_file.h"
 #include "libvmdk_extent_table.h"
 #include "libvmdk_extent_values.h"
-#include "libvmdk_handle.h"
 #include "libvmdk_grain_data.h"
 #include "libvmdk_grain_table.h"
+#include "libvmdk_handle.h"
 #include "libvmdk_io_handle.h"
 #include "libvmdk_libbfio.h"
 #include "libvmdk_libcdata.h"
@@ -491,7 +491,8 @@ int libvmdk_handle_open(
 	 * or stream optimized image the filename instead of the extent data filename in
 	 * the descriptor file is used.
 	 */
-/* TODO thread lock */
+/* TODO thread lock
+ */
 	if( ( internal_handle->disk_type == LIBVMDK_DISK_TYPE_MONOLITHIC_SPARSE )
 	 || ( internal_handle->disk_type == LIBVMDK_DISK_TYPE_STREAM_OPTIMIZED ) )
 	{
@@ -782,7 +783,8 @@ int libvmdk_handle_open_wide(
 	 * or stream optimized image the filename instead of the extent data filename in
 	 * the descriptor file is used.
 	 */
-/* TODO thread lock */
+/* TODO thread lock
+ */
 	if( ( internal_handle->disk_type == LIBVMDK_DISK_TYPE_MONOLITHIC_SPARSE )
 	 || ( internal_handle->disk_type == LIBVMDK_DISK_TYPE_STREAM_OPTIMIZED ) )
 	{
@@ -1121,7 +1123,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1242,7 +1244,7 @@ int libvmdk_handle_open_extent_data_files(
 		 "%s: invalid number of extents value out of bounds.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	if( libbfio_pool_initialize(
 	     &file_io_pool,
@@ -1357,18 +1359,18 @@ int libvmdk_handle_open_extent_data_files(
 			 */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libvmdk_handle_open_extent_data_file_wide(
-				  internal_handle,
-				  file_io_pool,
-				  extent_index,
-				  extent_data_file_path,
-				  error );
+			          internal_handle,
+			          file_io_pool,
+			          extent_index,
+			          extent_data_file_path,
+			          error );
 #else
 			result = libvmdk_handle_open_extent_data_file(
-				  internal_handle,
-				  file_io_pool,
-				  extent_index,
-				  extent_data_file_path,
-				  error );
+			          internal_handle,
+			          file_io_pool,
+			          extent_index,
+			          extent_data_file_path,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1396,14 +1398,14 @@ int libvmdk_handle_open_extent_data_files(
 	     file_io_pool,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to read extent data files.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to read extent data files.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	internal_handle->extent_data_file_io_pool                    = file_io_pool;
 	internal_handle->extent_data_file_io_pool_created_in_library = 1;
@@ -1539,14 +1541,14 @@ int libvmdk_handle_open_extent_data_files_file_io_pool(
 	     file_io_pool,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to read extent data files.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to read extent data files.",
+		 function );
 
-                result = -1;
+		result = -1;
 	}
 	else
 	{
@@ -1630,14 +1632,14 @@ int libvmdk_handle_open_extent_data_file(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #endif
 	filename_length = narrow_string_length(
@@ -1649,14 +1651,14 @@ int libvmdk_handle_open_extent_data_file(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libbfio_handle_open(
 	     file_io_handle,
@@ -1755,7 +1757,7 @@ int libvmdk_handle_open_extent_data_file_wide(
 		 "%s: unable to create file IO handle.",
 		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libbfio_handle_set_track_offsets_read(
@@ -1763,14 +1765,14 @@ int libvmdk_handle_open_extent_data_file_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #endif
 	filename_length = wide_string_length(
@@ -1782,14 +1784,14 @@ int libvmdk_handle_open_extent_data_file_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libbfio_handle_open(
 	     file_io_handle,
@@ -2059,9 +2061,9 @@ int libvmdk_internal_handle_open_read(
 		return( -1 );
 	}
 	result = libvmdk_internal_handle_open_read_signature(
-		  file_io_handle,
-		  &file_type,
-		  error );
+	          file_io_handle,
+	          &file_type,
+	          error );
 
 	if( result == -1 )
 	{
@@ -2168,7 +2170,7 @@ int libvmdk_internal_handle_open_read(
 					goto on_error;
 				}
 				descriptor_data = (uint8_t *) memory_allocate(
-							       sizeof( uint8_t ) * (size_t) extent_file->descriptor_size );
+				                               sizeof( uint8_t ) * (size_t) extent_file->descriptor_size );
 
 				if( descriptor_data == NULL )
 				{
@@ -2860,9 +2862,9 @@ int libvmdk_internal_handle_open_read_signature(
 			goto on_error;
 		}
 		result = libvmdk_descriptor_file_read_signature(
-			  lines,
-			  number_of_lines,
-			  &line_index,
+		          lines,
+		          number_of_lines,
+		          &line_index,
 		          error );
 
 		if( result == -1 )
@@ -3046,12 +3048,12 @@ ssize_t libvmdk_internal_handle_read_buffer_from_file_io_pool(
 		}
 		read_count = libfdata_stream_read_buffer_at_offset(
 		              internal_handle->extent_table->extent_files_stream,
-			      (intptr_t *) file_io_pool,
-			      (uint8_t *) buffer,
-			      read_size,
-			      internal_handle->current_offset,
-			      0,
-			      error );
+		              (intptr_t *) file_io_pool,
+		              (uint8_t *) buffer,
+		              read_size,
+		              internal_handle->current_offset,
+		              0,
+		              error );
 
 		if( read_count != (ssize_t) read_size )
 		{
@@ -3078,12 +3080,12 @@ ssize_t libvmdk_internal_handle_read_buffer_from_file_io_pool(
 		while( buffer_offset < buffer_size )
 		{
 			grain_is_sparse = libvmdk_grain_table_grain_is_sparse_at_offset(
-					   internal_handle->grain_table,
-					   grain_index,
-					   file_io_pool,
-					   internal_handle->extent_table,
-					   internal_handle->current_offset,
-					   error );
+			                   internal_handle->grain_table,
+			                   grain_index,
+			                   file_io_pool,
+			                   internal_handle->extent_table,
+			                   internal_handle->current_offset,
+			                   error );
 
 			if( grain_is_sparse == -1 )
 			{
@@ -3129,7 +3131,8 @@ ssize_t libvmdk_internal_handle_read_buffer_from_file_io_pool(
 				}
 				else
 				{
-/* TODO do we need grain offset or current offset ? */
+/* TODO do we need grain offset or current offset ?
+ */
 					if( libvmdk_handle_seek_offset(
 					     internal_handle->parent_handle,
 					     internal_handle->current_offset,
@@ -3148,10 +3151,10 @@ ssize_t libvmdk_internal_handle_read_buffer_from_file_io_pool(
 						return( -1 );
 					}
 					read_count = libvmdk_handle_read_buffer(
-						      internal_handle->parent_handle,
-						      &( ( (uint8_t *) buffer )[ buffer_offset ] ),
-						      read_size,
-						      error );
+					              internal_handle->parent_handle,
+					              &( ( (uint8_t *) buffer )[ buffer_offset ] ),
+					              read_size,
+					              error );
 
 					if( read_count != (ssize_t) read_size )
 					{
@@ -3310,11 +3313,11 @@ ssize_t libvmdk_handle_read_buffer(
 	}
 #endif
 	read_count = libvmdk_internal_handle_read_buffer_from_file_io_pool(
-		      internal_handle,
-		      internal_handle->extent_data_file_io_pool,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_handle,
+	              internal_handle->extent_data_file_io_pool,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count < 0 )
 	{
@@ -3414,11 +3417,11 @@ ssize_t libvmdk_handle_read_buffer_at_offset(
 		goto on_error;
 	}
 	read_count = libvmdk_internal_handle_read_buffer_from_file_io_pool(
-		      internal_handle,
-		      internal_handle->extent_data_file_io_pool,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_handle,
+	              internal_handle->extent_data_file_io_pool,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -3751,7 +3754,7 @@ int libvmdk_handle_set_maximum_number_of_open_handles(
 		if( libbfio_pool_set_maximum_number_of_open_handles(
 		     internal_handle->extent_data_file_io_pool,
 		     maximum_number_of_open_handles,
-		     error ) != -1 )
+		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
@@ -3821,6 +3824,42 @@ int libvmdk_handle_set_parent_handle(
 
 		return( -1 );
 	}
+	if( parent_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid parent handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( handle == parent_handle )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid parent handle - same as handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( libvmdk_handle_get_content_identifier(
+	     parent_handle,
+	     &content_identifier,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve content identifier from parent handle.",
+		 function );
+
+		return( -1 );
+	}
 #if defined( HAVE_LIBVMDK_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_grab_for_write(
 	     internal_handle->read_write_lock,
@@ -3836,20 +3875,6 @@ int libvmdk_handle_set_parent_handle(
 		return( -1 );
 	}
 #endif
-	if( libvmdk_handle_get_content_identifier(
-	     parent_handle,
-	     &content_identifier,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve content identifier from parent handle.",
-		 function );
-
-		goto on_error;
-	}
 	if( content_identifier != internal_handle->descriptor_file->parent_content_identifier )
 	{
 		libcerror_error_set(

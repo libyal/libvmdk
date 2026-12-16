@@ -91,11 +91,14 @@ int main(
 	 "vmdktools_output_initialize",
 	 vmdk_test_tools_output_initialize )
 
-	/* TODO add tests for vmdktools_output_copyright_fprint */
+	/* TODO add tests for vmdktools_output_copyright_fprint
+	 */
 
-	/* TODO add tests for vmdktools_output_version_fprint */
+	/* TODO add tests for vmdktools_output_version_fprint
+	 */
 
-	/* TODO add tests for vmdktools_output_version_detailed_fprint */
+	/* TODO add tests for vmdktools_output_version_detailed_fprint
+	 */
 
 	return( EXIT_SUCCESS );
 

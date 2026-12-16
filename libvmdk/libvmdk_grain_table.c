@@ -106,7 +106,12 @@ int libvmdk_grain_table_initialize(
 		 "%s: unable to clear grain table.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *grain_table );
+
+		*grain_table = NULL;
+
+		return( -1 );
 	}
 	( *grain_table )->io_handle = io_handle;
 

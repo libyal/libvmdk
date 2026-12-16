@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "libvmdk_extern.h"
 #include "libvmdk_extent_values.h"
+#include "libvmdk_extern.h"
 #include "libvmdk_libcerror.h"
 #include "libvmdk_libcthreads.h"
 #include "libvmdk_types.h"

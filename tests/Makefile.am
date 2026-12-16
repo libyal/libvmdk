@@ -97,6 +97,7 @@ vmdk_test_deflate_LDADD = \
 
 vmdk_test_descriptor_file_SOURCES = \
 	vmdk_test_descriptor_file.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libvmdk.h \
 	vmdk_test_macros.h \
@@ -104,8 +105,18 @@ vmdk_test_descriptor_file_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_descriptor_file_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_error_SOURCES = \
 	vmdk_test_error.c \
@@ -130,6 +141,7 @@ vmdk_test_extent_descriptor_LDADD = \
 
 vmdk_test_extent_file_SOURCES = \
 	vmdk_test_extent_file.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libvmdk.h \
 	vmdk_test_macros.h \
@@ -137,11 +149,24 @@ vmdk_test_extent_file_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_extent_file_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_extent_table_SOURCES = \
 	vmdk_test_extent_table.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libcpath.h \
 	vmdk_test_libvmdk.h \
@@ -150,8 +175,20 @@ vmdk_test_extent_table_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_extent_table_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_extent_values_SOURCES = \
 	vmdk_test_extent_values.c \
@@ -167,6 +204,7 @@ vmdk_test_extent_values_LDADD = \
 
 vmdk_test_grain_data_SOURCES = \
 	vmdk_test_grain_data.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libvmdk.h \
 	vmdk_test_macros.h \
@@ -174,11 +212,24 @@ vmdk_test_grain_data_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_grain_data_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_grain_group_SOURCES = \
 	vmdk_test_grain_group.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libvmdk.h \
 	vmdk_test_macros.h \
@@ -186,11 +237,24 @@ vmdk_test_grain_group_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_grain_group_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_grain_table_SOURCES = \
 	vmdk_test_grain_table.c \
+	vmdk_test_libbfio.h \
 	vmdk_test_libcerror.h \
 	vmdk_test_libvmdk.h \
 	vmdk_test_macros.h \
@@ -198,8 +262,20 @@ vmdk_test_grain_table_SOURCES = \
 	vmdk_test_unused.h
 
 vmdk_test_grain_table_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libvmdk/libvmdk.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 vmdk_test_handle_SOURCES = \
 	vmdk_test_functions.c vmdk_test_functions.h \

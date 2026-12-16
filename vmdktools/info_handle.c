@@ -93,7 +93,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libvmdk_handle_initialize(
 	     &( ( *info_handle )->input_handle ),
@@ -754,15 +759,15 @@ int info_handle_file_fprint(
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libvmdk_extent_descriptor_get_utf16_filename(
 			          extent_descriptor,
-				  (uint16_t *) value_string,
-				  value_string_size,
-				  error );
+			          (uint16_t *) value_string,
+			          value_string_size,
+			          error );
 #else
 			result = libvmdk_extent_descriptor_get_utf8_filename(
 			          extent_descriptor,
-				  (uint8_t *) value_string,
-				  value_string_size,
-				  error );
+			          (uint8_t *) value_string,
+			          value_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -825,25 +830,25 @@ int info_handle_file_fprint(
 				 "VMFS flat" );
 				break;
 
-        		case LIBVMDK_EXTENT_TYPE_VMFS_SPARSE:
+			case LIBVMDK_EXTENT_TYPE_VMFS_SPARSE:
 				fprintf(
 				 info_handle->notify_stream,
 				 "VMFS sparse" );
 				break;
 
-        		case LIBVMDK_EXTENT_TYPE_VMFS_RAW:
+			case LIBVMDK_EXTENT_TYPE_VMFS_RAW:
 				fprintf(
 				 info_handle->notify_stream,
 				 "VMFS RAW" );
 				break;
 
-        		case LIBVMDK_EXTENT_TYPE_VMFS_RDM:
+			case LIBVMDK_EXTENT_TYPE_VMFS_RDM:
 				fprintf(
 				 info_handle->notify_stream,
 				 "VMFS RDM" );
 				break;
 
-        		case LIBVMDK_EXTENT_TYPE_ZERO:
+			case LIBVMDK_EXTENT_TYPE_ZERO:
 				fprintf(
 				 info_handle->notify_stream,
 				 "Zero" );

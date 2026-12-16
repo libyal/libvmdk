@@ -131,10 +131,10 @@ void vmdktools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBVMDK_VERSION_STRING );
 }
 
@@ -152,10 +152,10 @@ void vmdktools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libvmdk %s",
-         program,
+	 program,
 	 LIBVMDK_VERSION_STRING,
 	 LIBVMDK_VERSION_STRING );
 
@@ -174,7 +174,7 @@ void vmdktools_output_version_detailed_fprint(
 	 ", libfvalue %s",
 	 LIBFVALUE_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

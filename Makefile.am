@@ -67,9 +67,9 @@ DISTCLEANFILES = \
 	config.log \
 	libvmdk.pc \
 	libvmdk.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

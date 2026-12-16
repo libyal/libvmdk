@@ -65,7 +65,8 @@ PyMethodDef pyvmdk_handle_object_methods[] = {
 	  "\n"
 	  "Signals the handle to abort the current activity." },
 
-	/* Functions to access the handle */
+	/* Functions to access the handle
+	 */
 
 	{ "open",
 	  (PyCFunction) pyvmdk_handle_open,
@@ -137,7 +138,8 @@ PyMethodDef pyvmdk_handle_object_methods[] = {
 	  "\n"
 	  "Retrieved the current offset within the data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyvmdk_handle_read_buffer,
@@ -160,7 +162,8 @@ PyMethodDef pyvmdk_handle_object_methods[] = {
 	  "\n"
 	  "Retrieves the current offset within the data." },
 
-	/* Functions to access the metadata */
+	/* Functions to access the metadata
+	 */
 
 	{ "get_disk_type",
 	  (PyCFunction) pyvmdk_handle_get_disk_type,
@@ -197,7 +200,8 @@ PyMethodDef pyvmdk_handle_object_methods[] = {
 	  "\n"
 	  "Retrieves the parent filename." },
 
-	/* Functions to access the extent descriptors */
+	/* Functions to access the extent descriptors
+	 */
 
 	{ "get_number_of_extents",
 	  (PyCFunction) pyvmdk_handle_get_number_of_extents,
@@ -605,7 +609,7 @@ PyObject *pyvmdk_handle_open(
 	if( result == -1 )
 	{
 		pyvmdk_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type unicode.",
 		 function );
 
@@ -628,7 +632,7 @@ PyObject *pyvmdk_handle_open(
 
 		result = libvmdk_handle_open_wide(
 		          pyvmdk_handle->handle,
-	                  filename_wide,
+		          filename_wide,
 		          LIBVMDK_OPEN_READ,
 		          &error );
 
@@ -653,16 +657,16 @@ PyObject *pyvmdk_handle_open(
 		}
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libvmdk_handle_open(
 		          pyvmdk_handle->handle,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBVMDK_OPEN_READ,
 		          &error );
 
@@ -670,7 +674,8 @@ PyObject *pyvmdk_handle_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyvmdk_error_raise(
@@ -693,17 +698,17 @@ PyObject *pyvmdk_handle_open(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pyvmdk_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -715,16 +720,16 @@ PyObject *pyvmdk_handle_open(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libvmdk_handle_open(
 		          pyvmdk_handle->handle,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBVMDK_OPEN_READ,
 		          &error );
 
@@ -905,6 +910,8 @@ PyObject *pyvmdk_handle_open_extent_data_files(
 	libcerror_error_t *error = NULL;
 	static char *function    = "pyvmdk_handle_open_extent_data_files";
 	int result               = 0;
+
+	PYVMDK_UNREFERENCED_PARAMETER( arguments )
 
 	if( pyvmdk_handle == NULL )
 	{
@@ -1478,7 +1485,7 @@ PyObject *pyvmdk_handle_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pyvmdk_error_raise(
 		 error,
@@ -1831,10 +1838,10 @@ PyObject *pyvmdk_handle_get_parent_filename(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libvmdk_handle_get_utf8_parent_filename(
-		  pyvmdk_handle->handle,
-		  parent_filename,
-		  parent_filename_size,
-		  &error );
+	          pyvmdk_handle->handle,
+	          parent_filename,
+	          parent_filename_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1856,9 +1863,9 @@ PyObject *pyvmdk_handle_get_parent_filename(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) parent_filename,
-			 (Py_ssize_t) parent_filename_size - 1,
-			 NULL );
+	                 (char *) parent_filename,
+	                 (Py_ssize_t) parent_filename_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 parent_filename );

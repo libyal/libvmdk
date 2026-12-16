@@ -139,7 +139,8 @@ int libvmdk_extent_file_initialize(
 
 		goto on_error;
 	}
-/* TODO set mapped offset in grain_groups_list ? */
+/* TODO set mapped offset in grain_groups_list ?
+ */
 	if( libfcache_cache_initialize(
 	     &( ( *extent_file )->grain_groups_cache ),
 	     LIBVMDK_MAXIMUM_CACHE_ENTRIES_GRAIN_GROUPS,
@@ -368,7 +369,7 @@ int libvmdk_extent_file_read_file_header_file_io_handle(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: reading file header at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
+		 "%s: reading file header at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
 		 file_offset,
 		 file_offset );
@@ -497,7 +498,7 @@ int libvmdk_extent_file_read_file_header(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: reading file header at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
+		 "%s: reading file header at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
 		 file_offset,
 		 file_offset );
@@ -1008,7 +1009,8 @@ int libvmdk_extent_file_read_file_header_data(
 
 			return( -1 );
 		}
-		/* grain size & (grain size - 1) is 0 when grain size is a power of 2 */
+		/* grain size & (grain size - 1) is 0 when grain size is a power of 2
+		 */
 		if( ( extent_file->grain_size & ( extent_file->grain_size - 1 ) ) != 0 )
 		{
 			libcerror_error_set(
@@ -1253,7 +1255,8 @@ int libvmdk_extent_file_read_file_header_data(
 
 		return( -1 );
 	}
-#endif
+#endif /* SIZEOF_SIZE_T <= 4 */
+
 	extent_file->grain_table_size = (size_t) extent_file->number_of_grain_table_entries * 4;
 
 	/* The grain table data is sector aligned
@@ -1345,7 +1348,7 @@ int libvmdk_extent_file_read_descriptor_data_file_io_handle(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: reading descriptor at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
+		 "%s: reading descriptor at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
 		 extent_file->descriptor_offset,
 		 extent_file->descriptor_offset );
@@ -1717,7 +1720,7 @@ int libvmdk_extent_file_read_grain_directory(
 		{
 			grain_data_size = extent_file->maximum_data_size - total_grain_data_size;
 
-			number_of_grain_table_entries = (int)( grain_data_size / extent_file->grain_size );
+			number_of_grain_table_entries = (int) ( grain_data_size / extent_file->grain_size );
 
 			if( ( grain_data_size % extent_file->grain_size ) != 0 )
 			{
@@ -1794,8 +1797,8 @@ int libvmdk_extent_file_read_grain_directory(
 		if( total_grain_data_size < extent_file->grain_directory_size )
 		{
 			result = libvmdk_extent_file_check_for_empty_block(
-				  grain_directory_entry,
-				  extent_file->grain_directory_size - total_grain_data_size,
+			          grain_directory_entry,
+			          extent_file->grain_directory_size - total_grain_data_size,
 			          error );
 
 			if( result == -1 )
@@ -1985,7 +1988,8 @@ int libvmdk_extent_file_read_backup_grain_directory(
 		{
 			range_flags = LIBVMDK_RANGE_FLAG_IS_SPARSE;
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		number_of_grain_table_entries = (int) extent_file->number_of_grain_table_entries;
 		grain_data_size               = number_of_grain_table_entries * extent_file->grain_size;
 
@@ -2060,7 +2064,8 @@ int libvmdk_extent_file_read_backup_grain_directory(
 
 			goto on_error;
 		}
-/* TODO compare grain directory entry with back up ? */
+/* TODO compare grain directory entry with back up ?
+ */
 
 		total_grain_data_size += grain_data_size;
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -2073,8 +2078,8 @@ int libvmdk_extent_file_read_backup_grain_directory(
 		if( total_grain_data_size < extent_file->grain_directory_size )
 		{
 			result = libvmdk_extent_file_check_for_empty_block(
-				  grain_directory_entry,
-				  extent_file->grain_directory_size - total_grain_data_size,
+			          grain_directory_entry,
+			          extent_file->grain_directory_size - total_grain_data_size,
 			          error );
 
 			if( result == -1 )
@@ -2418,7 +2423,8 @@ int libvmdk_extent_file_read_grain_group_element_data(
 
 		goto on_error;
 	}
-/* TODO makes sure to compensate for the last grain table */
+/* TODO makes sure to compensate for the last grain table
+ */
 	number_of_entries = extent_file->number_of_grain_table_entries;
 
 	if( libvmdk_grain_group_fill(
@@ -2442,8 +2448,10 @@ int libvmdk_extent_file_read_grain_group_element_data(
 
 		goto on_error;
 	}
-/* TODO what about backup range */
-/* TODO check if remainder of sector block is empty */
+/* TODO what about backup range
+ */
+/* TODO check if remainder of sector block is empty
+ */
 
 	memory_free(
 	 grain_table_data );
@@ -2514,15 +2522,15 @@ int libvmdk_extent_file_grain_group_is_sparse_at_offset(
 		return( -1 );
 	}
 	result = libfdata_list_get_element_at_offset(
-		  extent_file->grain_groups_list,
-		  offset,
-		  grain_group_index,
-		  grain_group_data_offset,
-		  &grain_group_file_index,
-		  &grain_group_offset,
-		  &grain_group_size,
-		  &grain_group_flags,
-		  error );
+	          extent_file->grain_groups_list,
+	          offset,
+	          grain_group_index,
+	          grain_group_data_offset,
+	          &grain_group_file_index,
+	          &grain_group_offset,
+	          &grain_group_size,
+	          &grain_group_flags,
+	          error );
 
 	if( result != 1 )
 	{
@@ -2570,15 +2578,15 @@ int libvmdk_extent_file_get_grain_group_at_offset(
 		return( -1 );
 	}
 	result = libfdata_list_get_element_value_at_offset(
-		  extent_file->grain_groups_list,
-		  (intptr_t *) file_io_pool,
-		  (libfdata_cache_t *) extent_file->grain_groups_cache,
-		  offset,
-		  grain_group_index,
-		  grain_group_data_offset,
-		  (intptr_t **) grains_list,
-		  0,
-		  error );
+	          extent_file->grain_groups_list,
+	          (intptr_t *) file_io_pool,
+	          (libfdata_cache_t *) extent_file->grain_groups_cache,
+	          offset,
+	          grain_group_index,
+	          grain_group_data_offset,
+	          (intptr_t **) grains_list,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{

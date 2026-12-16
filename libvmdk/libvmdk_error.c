@@ -77,7 +77,7 @@ int libvmdk_error_sprint(
  */
 int libvmdk_error_backtrace_fprint(
      libvmdk_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

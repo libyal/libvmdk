@@ -814,7 +814,7 @@ int mount_file_system_get_path_from_handle_index(
 
 		return( -1 );
 	}
-        required_path_size = file_system->path_prefix_size;
+	required_path_size = file_system->path_prefix_size;
 
 	handle_number = handle_index + 1;
 

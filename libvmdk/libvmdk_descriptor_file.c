@@ -852,7 +852,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: content identifier\t\t\t: %s\n",
+					 "%s: content identifier\t\t\t: %s\n",
 					 function,
 					 value );
 				}
@@ -899,7 +899,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: version\t\t\t\t: %s\n",
+					 "%s: version\t\t\t\t: %s\n",
 					 function,
 					 value );
 				}
@@ -946,7 +946,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: encoding\t\t\t\t: %s\n",
+					 "%s: encoding\t\t\t\t: %s\n",
 					 function,
 					 value );
 				}
@@ -1017,7 +1017,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: parent content identifier\t\t: %s\n",
+					 "%s: parent content identifier\t\t: %s\n",
 					 function,
 					 value );
 				}
@@ -1065,7 +1065,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: disk type\t\t\t\t: %s\n",
+					 "%s: disk type\t\t\t\t: %s\n",
 					 function,
 					 value );
 				}
@@ -1310,7 +1310,7 @@ int libvmdk_descriptor_file_read_header(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: parent filename\t\t\t: %s\n",
+					 "%s: parent filename\t\t\t: %s\n",
 					 function,
 					 descriptor_file->parent_filename );
 				}
@@ -1666,7 +1666,8 @@ int libvmdk_descriptor_file_read_extents(
 
 			goto on_error;
 		}
-/* TODO refactor by get_size function */
+/* TODO refactor by get_size function
+ */
 		descriptor_file->media_size += extent_values->size;
 
 		if( libcdata_array_append_entry(
@@ -2074,7 +2075,8 @@ int libvmdk_descriptor_file_read_change_tracking_file(
 			     "changeTrackPath",
 			     15 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -2464,7 +2466,8 @@ int libvmdk_descriptor_file_read_disk_database(
 			     "ddb.adapterType",
 			     15 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 		else if( value_identifier_length == 16 )
@@ -2474,7 +2477,8 @@ int libvmdk_descriptor_file_read_disk_database(
 			     "ddb.toolsVersion",
 			     16 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 		else if( value_identifier_length == 18 )
@@ -2484,7 +2488,8 @@ int libvmdk_descriptor_file_read_disk_database(
 			     "ddb.geometry.heads",
 			     18 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 		else if( value_identifier_length == 20 )
@@ -2494,14 +2499,16 @@ int libvmdk_descriptor_file_read_disk_database(
 			     "ddb.geometry.sectors",
 			     20 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 			else if( narrow_string_compare_no_case(
 			          value_identifier,
 			          "ddb.virtualHWVersion",
 			          20 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 		else if( value_identifier_length == 22 )
@@ -2511,7 +2518,8 @@ int libvmdk_descriptor_file_read_disk_database(
 			     "ddb.geometry.cylinders",
 			     22 ) == 0 )
 			{
-/* TODO */
+/* TODO
+ */
 			}
 		}
 #if defined( HAVE_DEBUG_OUTPUT )

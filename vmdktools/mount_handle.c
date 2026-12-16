@@ -91,7 +91,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -505,9 +510,9 @@ int mount_handle_open(
 	else
 	{
 		result = libvmdk_handle_get_parent_content_identifier(
-			  vmdk_handle,
-			  &parent_content_identifier,
-			  error );
+		          vmdk_handle,
+		          &parent_content_identifier,
+		          error );
 
 		if( result == -1 )
 		{
@@ -575,7 +580,8 @@ int mount_handle_open(
 		}
 		return( 0 );
 	}
-/* TODO add support for passing extent data files ? */
+/* TODO add support for passing extent data files ?
+ */
 	if( number_of_filenames != 1 )
 	{
 		libcerror_error_set(
@@ -858,9 +864,9 @@ int mount_handle_open_parent(
 	else
 	{
 		result = libvmdk_handle_get_parent_content_identifier(
-			  parent_vmdk_handle,
-			  &parent_content_identifier,
-			  error );
+		          parent_vmdk_handle,
+		          &parent_content_identifier,
+		          error );
 
 		if( result == -1 )
 		{
@@ -877,9 +883,9 @@ int mount_handle_open_parent(
 		      && ( parent_content_identifier != 0xffffffffUL ) )
 		{
 			result = mount_handle_open_parent(
-				  mount_handle,
-				  parent_vmdk_handle,
-				  error );
+			          mount_handle,
+			          parent_vmdk_handle,
+			          error );
 
 			if( result == -1 )
 			{

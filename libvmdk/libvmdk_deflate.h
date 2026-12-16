@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBVMDK_DEFLATE_COMPRESSION_H )
-#define _LIBVMDK_DEFLATE_COMPRESSION_H
+#if !defined( _LIBVMDK_DEFLATE_H )
+#define _LIBVMDK_DEFLATE_H
 
 #include <common.h>
 #include <types.h>
@@ -110,5 +110,5 @@ int libvmdk_deflate_decompress_zlib(
 }
 #endif
 
-#endif /* !defined( _LIBVMDK_DEFLATE_COMPRESSION_H ) */
+#endif /* !defined( _LIBVMDK_DEFLATE_H ) */
 

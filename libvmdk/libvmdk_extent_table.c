@@ -110,7 +110,12 @@ int libvmdk_extent_table_initialize(
 		 "%s: unable to clear extent table.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extent_table );
+
+		*extent_table = NULL;
+
+		return( -1 );
 	}
 	( *extent_table )->io_handle = io_handle;
 
@@ -978,7 +983,7 @@ int libvmdk_extent_table_get_extent_data_file_path(
 		 */
 		extent_data_filename++;
 
-		extent_data_filename_size = (size_t) ( extent_data_filename - narrow_filename );
+		extent_data_filename_size = narrow_filename_size - (size_t) ( extent_data_filename - narrow_filename );
 	}
 	else
 	{
@@ -1454,7 +1459,7 @@ int libvmdk_extent_table_get_extent_data_file_path_wide(
 		 */
 		extent_data_filename++;
 
-		extent_data_filename_size = (size_t) ( extent_data_filename - wide_filename );
+		extent_data_filename_size = wide_filename_size - (size_t) ( extent_data_filename - wide_filename );
 	}
 	else
 	{
@@ -1843,9 +1848,9 @@ int libvmdk_extent_table_initialize_extents(
 			goto on_error;
 		}
 		result = libfcache_cache_initialize(
-			  &( extent_table->extent_files_cache ),
-			  LIBVMDK_MAXIMUM_CACHE_ENTRIES_EXTENT_FILES,
-			  error );
+		          &( extent_table->extent_files_cache ),
+		          LIBVMDK_MAXIMUM_CACHE_ENTRIES_EXTENT_FILES,
+		          error );
 
 		if( result != 1 )
 		{

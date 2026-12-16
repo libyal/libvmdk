@@ -94,7 +94,12 @@ int libvmdk_extent_values_initialize(
 		 "%s: unable to clear extent values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extent_values );
+
+		*extent_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -380,17 +385,17 @@ int libvmdk_extent_values_read(
 	}
 	else if( ( value_string_segment_size == 7 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "RDONLY",
-		    6 ) == 0 ) )
+	            value_string_segment,
+	            "RDONLY",
+	            6 ) == 0 ) )
 	{
 		extent_values->access = LIBVMDK_EXTENT_ACCESS_READ;
 	}
 	else if( ( value_string_segment_size == 9 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "NOACCESS",
-		    8 ) == 0 ) )
+	            value_string_segment,
+	            "NOACCESS",
+	            8 ) == 0 ) )
 	{
 		extent_values->access = LIBVMDK_EXTENT_ACCESS_NONE;
 	}
@@ -521,49 +526,49 @@ int libvmdk_extent_values_read(
 	}
 	else if( ( value_string_segment_size == 5 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "VMFS",
-		    4 ) == 0 ) )
+	            value_string_segment,
+	            "VMFS",
+	            4 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_FLAT;
 	}
 	else if( ( value_string_segment_size == 5 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "ZERO",
-		    4 ) == 0 ) )
+	            value_string_segment,
+	            "ZERO",
+	            4 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_ZERO;
 	}
 	else if( ( value_string_segment_size == 7 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "SPARSE",
-		    6 ) == 0 ) )
+	            value_string_segment,
+	            "SPARSE",
+	            6 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_SPARSE;
 	}
 	else if( ( value_string_segment_size == 8 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "VMFSRAW",
-		    7 ) == 0 ) )
+	            value_string_segment,
+	            "VMFSRAW",
+	            7 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_RAW;
 	}
 	else if( ( value_string_segment_size == 8 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "VMFSRDM",
-		    7 ) == 0 ) )
+	            value_string_segment,
+	            "VMFSRDM",
+	            7 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_RDM;
 	}
 	else if( ( value_string_segment_size == 11 )
 	      && ( narrow_string_compare(
-		    value_string_segment,
-		    "VMFSSPARSE",
-		    10 ) == 0 ) )
+	            value_string_segment,
+	            "VMFSSPARSE",
+	            10 ) == 0 ) )
 	{
 		extent_values->type = LIBVMDK_EXTENT_TYPE_VMFS_SPARSE;
 	}
@@ -1079,11 +1084,11 @@ int libvmdk_extent_values_set_alternate_filename(
 	if( extent_values->alternate_filename == NULL )
 	{
 		libcerror_error_set(
-		error,
-		LIBCERROR_ERROR_DOMAIN_MEMORY,
-		LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-		"%s: unable to create alternate filename.",
-		function );
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+		 "%s: unable to create alternate filename.",
+		 function );
 
 		goto on_error;
 	}
@@ -1209,11 +1214,11 @@ int libvmdk_extent_values_set_alternate_filename_wide(
 	if( extent_values->alternate_filename == NULL )
 	{
 		libcerror_error_set(
-		error,
-		LIBCERROR_ERROR_DOMAIN_MEMORY,
-		LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-		"%s: unable to create alternate filename.",
-		function );
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+		 "%s: unable to create alternate filename.",
+		 function );
 
 		goto on_error;
 	}

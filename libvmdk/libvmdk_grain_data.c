@@ -105,7 +105,12 @@ int libvmdk_grain_data_initialize(
 		 "%s: unable to clear grain data.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *grain_data );
+
+		*grain_data = NULL;
+
+		return( -1 );
 	}
 	( *grain_data )->data = (uint8_t *) memory_allocate(
 	                                     sizeof( uint8_t ) * data_size );
@@ -209,11 +214,11 @@ ssize_t libvmdk_grain_data_read_compressed_header(
 		return( -1 );
 	}
 	read_count = libbfio_pool_read_buffer(
-		      file_io_pool,
-		      file_io_pool_entry,
-		      compressed_data_header,
-		      12,
-		      error );
+	              file_io_pool,
+	              file_io_pool_entry,
+	              compressed_data_header,
+	              12,
+	              error );
 
 	if( read_count != (ssize_t) 12 )
 	{
@@ -416,11 +421,11 @@ int libvmdk_grain_data_read_element_data(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer(
-			      file_io_pool,
-			      file_io_pool_entry,
-			      compressed_data,
-			      (size_t) grain_data->compressed_data_size,
-			      error );
+		              file_io_pool,
+		              file_io_pool_entry,
+		              compressed_data,
+		              (size_t) grain_data->compressed_data_size,
+		              error );
 
 		if( read_count != (ssize_t) grain_data->compressed_data_size )
 		{
@@ -483,11 +488,11 @@ int libvmdk_grain_data_read_element_data(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer(
-			      file_io_pool,
-			      file_io_pool_entry,
-			      grain_data->data,
-			      (size_t) grain_data_size,
-			      error );
+		              file_io_pool,
+		              file_io_pool_entry,
+		              grain_data->data,
+		              (size_t) grain_data_size,
+		              error );
 
 		if( read_count != (ssize_t) grain_data_size )
 		{

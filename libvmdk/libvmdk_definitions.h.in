@@ -51,16 +51,19 @@
 enum LIBVMDK_ACCESS_FLAGS
 {
 	LIBVMDK_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBVMDK_ACCESS_FLAG_WRITE				= 0x02
 };
 
 /* The file access macros
  */
 #define LIBVMDK_OPEN_READ					( LIBVMDK_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBVMDK_OPEN_WRITE					( LIBVMDK_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBVMDK_OPEN_READ_WRITE					( LIBVMDK_ACCESS_FLAG_READ | LIBVMDK_ACCESS_FLAG_WRITE )
 
 /* The file types
@@ -113,7 +116,7 @@ enum LIBVMDK_EXTENT_ACCESS
 {
 	LIBVMDK_EXTENT_ACCESS_NONE				= 1,
 	LIBVMDK_EXTENT_ACCESS_READ				= 2,
-	LIBVMDK_EXTENT_ACCESS_READ_WRITE			= 3,
+	LIBVMDK_EXTENT_ACCESS_READ_WRITE			= 3
 };
 
 /* The extent types
@@ -126,7 +129,7 @@ enum LIBVMDK_EXTENT_TYPES
 	LIBVMDK_EXTENT_TYPE_VMFS_SPARSE				= 4,
 	LIBVMDK_EXTENT_TYPE_VMFS_RAW				= 5,
 	LIBVMDK_EXTENT_TYPE_VMFS_RDM				= 6,
-	LIBVMDK_EXTENT_TYPE_ZERO				= 7,
+	LIBVMDK_EXTENT_TYPE_ZERO				= 7
 };
 
 #endif /* !defined( HAVE_LOCAL_LIBVMDK ) */
@@ -139,7 +142,7 @@ enum LIBVMDK_FLAGS
 	LIBVMDK_FLAG_USE_SECONDARY_GRAIN_DIRECTORY		= 0x00000002,
 
 	LIBVMDK_FLAG_HAS_GRAIN_COMPRESSION			= 0x00010000,
-	LIBVMDK_FLAG_HAS_DATA_MARKERS				= 0x00020000,
+	LIBVMDK_FLAG_HAS_DATA_MARKERS				= 0x00020000
 };
 
 /* The markers

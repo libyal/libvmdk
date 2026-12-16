@@ -20,20 +20,25 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "vmdk_test_libbfio.h"
 #include "vmdk_test_libcerror.h"
 #include "vmdk_test_libvmdk.h"
 #include "vmdk_test_macros.h"
 #include "vmdk_test_memory.h"
 #include "vmdk_test_unused.h"
 
+#include "../libvmdk/libvmdk_definitions.h"
 #include "../libvmdk/libvmdk_grain_group.h"
+#include "../libvmdk/libvmdk_libfdata.h"
 
 #if defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT )
 
@@ -270,6 +275,354 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libvmdk_grain_group_fill function
+ * Returns 1 if successful or 0 if not
+ */
+int vmdk_test_grain_group_fill(
+     void )
+{
+	uint8_t compressed_image[ 512 * 2 ];
+	uint8_t grain_group_data[ 8 ];
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libbfio_pool_t *file_io_pool     = NULL;
+	libcerror_error_t *error         = NULL;
+	libfdata_list_t *grains_list     = NULL;
+	int result                       = 0;
+
+	/* Build 2 grain table entries: entry 0 -> sector 1, entry 1 -> 0 (sparse)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( grain_group_data[ 0 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( grain_group_data[ 4 ] ),
+	 0 );
+
+	/* Build compressed header at sector 1 (offset 512) and sector 0 (offset 0)
+	 */
+	if( memory_set(
+	     compressed_image,
+	     0,
+	     sizeof( compressed_image ) ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( compressed_image[ 512 + 8 ] ),
+	 32 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( compressed_image[ 8 ] ),
+	 16 );
+
+	/* Initialize pool and list
+	 */
+	result = libbfio_pool_initialize(
+	          &file_io_pool,
+	          1,
+	          1,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          compressed_image,
+	          sizeof( compressed_image ),
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_set_handle(
+	          file_io_pool,
+	          0,
+	          file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	file_io_handle = NULL;
+
+	result = libbfio_pool_open(
+	          file_io_pool,
+	          0,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_list_initialize(
+	          &grains_list,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test uncompressed fill
+	 */
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          8,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test compressed fill
+	 */
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          8,
+	          2,
+	          LIBVMDK_FLAG_HAS_GRAIN_COMPRESSION,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VMDK_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libvmdk_grain_group_fill(
+	          NULL,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          8,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          0,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          8,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          NULL,
+	          8,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          (size_t) SSIZE_MAX + 1,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          4,
+	          2,
+	          0,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test compressed seek failure (NULL pool)
+	 */
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          NULL,
+	          0,
+	          grain_group_data,
+	          8,
+	          2,
+	          LIBVMDK_FLAG_HAS_GRAIN_COMPRESSION,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test compressed truncated header read (sector 10 is past EOF)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( grain_group_data[ 0 ] ),
+	 10 );
+
+	result = libvmdk_grain_group_fill(
+	          grains_list,
+	          0,
+	          8192,
+	          file_io_pool,
+	          0,
+	          grain_group_data,
+	          8,
+	          1,
+	          LIBVMDK_FLAG_HAS_GRAIN_COMPRESSION,
+	          &error );
+
+	VMDK_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libfdata_list_free(
+	 &grains_list,
+	 NULL );
+
+	libbfio_pool_free(
+	 &file_io_pool,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( grains_list != NULL )
+	{
+		libfdata_list_free(
+		 &grains_list,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +650,9 @@ int main(
 	 "libvmdk_grain_group_free",
 	 vmdk_test_grain_group_free );
 
-	/* TODO: add tests for libvmdk_grain_group_fill */
+	VMDK_TEST_RUN(
+	 "libvmdk_grain_group_fill",
+	 vmdk_test_grain_group_fill );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
 
@@ -308,6 +663,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBVMDK_DLL_IMPORT ) */
+#endif
 }
 
